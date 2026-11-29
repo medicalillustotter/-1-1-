@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PT・OT国試 1問1答（ABCD階層） | オッター医学図譜</title>
+  <title>理学療法士・作業療法士国家試験1問1答</title>
   <style>
     :root {
       --primary: #1b7a53;
@@ -52,12 +52,6 @@
     header h1 {
       font-size: 1.35rem;
       color: var(--primary);
-      margin-bottom: 4px;
-    }
-
-    header p {
-      font-size: 0.85rem;
-      color: var(--subtext);
     }
 
     .filter-group {
@@ -201,6 +195,21 @@
       white-space: pre-wrap;
     }
 
+    .illust-box {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .illust-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 8px;
+      border: 1px solid #d5deda;
+      background: #fff;
+      cursor: zoom-in;
+      object-fit: contain;
+    }
+
     .ox-buttons {
       display: flex;
       gap: 14px;
@@ -288,14 +297,57 @@
       color: var(--subtext);
       font-weight: bold;
     }
+
+    /* 画像拡大モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 92vw;
+      max-height: 90vh;
+      background: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .modal-content img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .modal-close-btn {
+      padding: 8px 20px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
 <div class="container">
   <header>
-    <h1>PT・OT国試 1問1答（ABCD階層）</h1>
-    <p>オッター医学図譜 学習ツール</p>
+    <h1>理学療法士・作業療法士国家試験1問1答</h1>
   </header>
 
   <div id="loading-screen" class="loader">
@@ -307,28 +359,28 @@
     <div id="review-area" style="margin-bottom: 14px;"></div>
 
     <div class="filter-group">
-      <label class="filter-label" for="select-a">A項目（大項目）</label>
+      <label class="filter-label" for="select-a">科目の選択A大項目</label>
       <select id="select-a" onchange="onChangeA()">
         <option value="ALL">すべて</option>
       </select>
     </div>
 
     <div class="filter-group">
-      <label class="filter-label" for="select-b">B項目（中項目）</label>
+      <label class="filter-label" for="select-b">科目の選択B中項目</label>
       <select id="select-b" onchange="onChangeB()">
         <option value="ALL">すべて</option>
       </select>
     </div>
 
     <div class="filter-group">
-      <label class="filter-label" for="select-c">C項目（小項目）</label>
+      <label class="filter-label" for="select-c">科目の選択C小項目</label>
       <select id="select-c" onchange="onChangeC()">
         <option value="ALL">すべて</option>
       </select>
     </div>
 
     <div class="filter-group">
-      <label class="filter-label" for="select-d">D項目（手動入力・細目）</label>
+      <label class="filter-label" for="select-d">科目の選択D細項目</label>
       <select id="select-d" onchange="updateFilteredCount()">
         <option value="ALL">すべて</option>
       </select>
@@ -355,7 +407,12 @@
       <span id="tag-badge" class="tag-badge hidden"></span>
       <span id="d-badge" class="d-badge hidden"></span>
     </div>
-    <div id="question-box" class="question-box"></div>
+    <div class="question-box">
+      <div id="question-text"></div>
+      <div id="question-img-wrap" class="illust-box hidden">
+        <img id="question-img" class="illust-img" alt="問題イラスト" onclick="openImageModal(this.src)">
+      </div>
+    </div>
 
     <div class="ox-buttons">
       <button id="btn-maru" class="ox-btn maru" onclick="checkAnswer('○')">○</button>
@@ -365,6 +422,9 @@
     <div id="explanation-box" class="explanation-box">
       <div id="explanation-title" class="explanation-title"></div>
       <div id="explanation-text" class="explanation-text"></div>
+      <div id="explanation-img-wrap" class="illust-box hidden">
+        <img id="explanation-img" class="illust-img" alt="解説イラスト" onclick="openImageModal(this.src)">
+      </div>
     </div>
 
     <button id="next-btn" class="btn hidden" onclick="nextQuestion()">次の問題へ</button>
@@ -376,6 +436,14 @@
     <div id="result-score" class="result-score"></div>
     <button id="retry-wrong-btn" class="btn btn-review hidden" onclick="startWrongRetry()">今回間違えた問題だけ復習する</button>
     <button class="btn" onclick="returnToMenu()">条件選択に戻る</button>
+  </div>
+</div>
+
+<!-- イラスト拡大モーダル -->
+<div id="image-modal" class="modal-backdrop" onclick="closeImageModal()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <img id="modal-img" src="" alt="拡大イラスト">
+    <button class="modal-close-btn" onclick="closeImageModal()">閉じる</button>
   </div>
 </div>
 
@@ -558,6 +626,31 @@
     startQuiz('間違い復習', sessionWrongQuestions, false);
   }
 
+  function setIllustration(urlValue, wrapId, imgId) {
+    const wrap = document.getElementById(wrapId);
+    const img = document.getElementById(imgId);
+    const url = (urlValue || '').toString().trim();
+
+    if (url) {
+      img.src = url;
+      wrap.classList.remove('hidden');
+    } else {
+      img.src = '';
+      wrap.classList.add('hidden');
+    }
+  }
+
+  function openImageModal(src) {
+    if (!src) return;
+    document.getElementById('modal-img').src = src;
+    document.getElementById('image-modal').classList.add('open');
+  }
+
+  function closeImageModal() {
+    document.getElementById('image-modal').classList.remove('open');
+    document.getElementById('modal-img').src = '';
+  }
+
   function showQuestion() {
     const q = currentQuestions[currentIndex];
     document.getElementById('mode-label').textContent = currentModeLabel;
@@ -582,7 +675,8 @@
       dEl.classList.add('hidden');
     }
 
-    document.getElementById('question-box').textContent = q.question;
+    document.getElementById('question-text').textContent = q.question;
+    setIllustration(q.question_image, 'question-img-wrap', 'question-img');
 
     document.getElementById('btn-maru').disabled = false;
     document.getElementById('btn-batsu').disabled = false;
@@ -590,6 +684,7 @@
     const expBox = document.getElementById('explanation-box');
     expBox.style.display = 'none';
     expBox.className = 'explanation-box';
+    setIllustration('', 'explanation-img-wrap', 'explanation-img');
 
     document.getElementById('next-btn').classList.add('hidden');
   }
@@ -629,6 +724,7 @@
     localStorage.setItem('ptot_ox_abcd_wrong', JSON.stringify(savedWrongTexts));
 
     document.getElementById('explanation-text').textContent = q.explanation || '解説はありません。';
+    setIllustration(q.explanation_image, 'explanation-img-wrap', 'explanation-img');
     expBox.style.display = 'block';
 
     const nextBtn = document.getElementById('next-btn');
